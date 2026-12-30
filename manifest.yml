@@ -1,0 +1,15 @@
+---
+name: RhinoTimeMachine
+version: 1.0.0
+authors:
+  - RhinoTimeMachine
+description: >
+  Rhino Revisions 是 Windows 版 Rhino 9 的本地模型版本管理插件。
+  输入 RhinoRevisions 打开侧栏，在版本树中保存、分支和恢复方案，在 Rhino 视图中按面查看模型差异。
+keywords:
+  - version
+  - model
+  - backup
+  - history
+  - revisions
+  - 版本管理

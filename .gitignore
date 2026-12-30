@@ -1,0 +1,30 @@
+# Local builds, test runs and IDE state
+/build/
+/tests/GitTest-*/
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.log
+*.tmp
+.env
+.env.*
+Thumbs.db
+.DS_Store
+
+# Work files, locks and backups stay on the designer's machine
+*.3dm
+*.3dmbak
+*.3dm.bak
+*.3dmlock
+*.rhl
+*.3dmtmp
+*.bak
+
+# Only ship the matching plugin and installer for the current release
+/dist/*
+!/dist/RhinoTimeMachine.rhp
+!/dist/rhinotimemachine-1.0.0-rh9_2-win.yak
