@@ -14,9 +14,9 @@ using Rhino.UI;
 [assembly: AssemblyDescription(RhinoTimeMachine.Brand.Name + " · Rhino 9 本地模型版本管理与对比")]
 [assembly: AssemblyCompany("RhinoTimeMachine")]
 [assembly: AssemblyProduct(RhinoTimeMachine.Brand.Name)]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 [assembly: ComVisible(false)]
 [assembly: Guid("43eb1dd0-1447-48be-9d53-b6839c8ea22c")]
 

@@ -8,7 +8,7 @@
 
 在 Rhino 9 中打开一个已保存的 `.3dm` 文件，输入 `RhinoRevisions` 打开侧栏。点击搜索框右侧的展开按钮，可以在独立窗口里管理分支。再次点击会回到同一个窗口。
 
-1.0.0 只提供 `RhinoRevisions` 一条命令。请把使用旧命令的快捷键、工具栏按钮和宏改为 `RhinoRevisions`。原有存档、分支和工作文件无需迁移。
+从 1.0.0 起只提供 `RhinoRevisions` 一条命令。请把使用旧命令的快捷键、工具栏按钮和宏改为 `RhinoRevisions`。原有存档、分支和工作文件无需迁移。
 
 ![Rhino Revisions 面板标签](../示例/分支演示/面板标签.png)
 
@@ -138,7 +138,9 @@
 
 ## 安装与卸载
 
-[下载 1.0.0 安装包](https://github.com/Cashhammn/Rhino-Revisions/releases/download/v1.0.0/Rhino-Revisions-1.0.0-rh9_2-win.zip) 并完整解压。在包含 `install.ps1` 的文件夹中用 PowerShell 7 运行 `./install.ps1`。安装脚本会使用 [Rhino 9.2 Windows 本地包](../dist/rhinotimemachine-1.0.0-rh9_2-win.yak) 安装或更新当前用户的插件。保存工作并重启 Rhino 后生效，无需再手动加载 RHP。
+[下载 1.0.1 安装包](https://github.com/Cashhammn/Rhino-Revisions/releases/download/v1.0.1/Rhino-Revisions-1.0.1-rh9_0-win.zip) 并完整解压。在包含 `install.ps1` 和 `dist` 的文件夹中用 PowerShell 7 运行 `./install.ps1`。脚本使用 [Rhino 9 Windows 本地包](../dist/rhinotimemachine-1.0.1-rh9_0-win.yak) 安装或升级当前用户的插件。保存工作并重启 Rhino 后生效，无需手动加载 RHP。已有的 1.0.0 存档和分支可以继续使用。
+
+1.0.1 面向 Windows 版 Rhino 9.x，最低目标为 9.0 正式版。建议使用 Rhino 默认的 .NET 运行环境。[查看各版本验证情况](development.md#兼容性)
 
 为了让旧版用户原位升级，Yak 包名仍为 `RhinoTimeMachine`。卸载时，在 Rhino 的 `PackageManager` 已安装列表中找到这个包，或在 PowerShell 中执行下面的命令。卸载不会清理本地历史。
 

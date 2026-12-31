@@ -7,9 +7,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $framework = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $csc = Join-Path $framework 'csc.exe'
-$common = Join-Path $RhinoSystem 'RhinoCommon.dll'
-if (!(Test-Path -LiteralPath $common)) { throw "Missing Rhino 9 SDK at $common." }
-if ([Reflection.AssemblyName]::GetAssemblyName($common).Version.Major -ne 9) { throw 'This plug-in targets Rhino 9 only.' }
+$installed = Join-Path $RhinoSystem 'RhinoCommon.dll'
+if (!(Test-Path -LiteralPath $installed)) { throw "Missing Rhino 9 SDK at $installed." }
+if ([Reflection.AssemblyName]::GetAssemblyName($installed).Version.Major -ne 9) { throw 'This plug-in targets Rhino 9 only.' }
+$common = & "$PSScriptRoot\tools\Get-RhinoSdk.ps1"
+Write-Host "Compiling with $([Reflection.AssemblyName]::GetAssemblyName($common).FullName)"
 $out = Join-Path $PSScriptRoot 'dist'
 if ($TestView -or $TestHost) { $out = Join-Path $PSScriptRoot 'build' }
 [void][IO.Directory]::CreateDirectory($out)
@@ -23,7 +25,8 @@ foreach ($resource in (Get-ChildItem -LiteralPath "$PSScriptRoot\src" -Filter '*
     $opts += "/resource:$($resource.FullName),$($resource.Name)"
 }
 if ($TestHost) {
-    $opts += "/reference:$RhinoSystem\RhinoWindows.dll"
+    $windows = & "$PSScriptRoot\tools\Get-RhinoSdk.ps1" -Assembly RhinoWindows
+    $opts += "/reference:$windows"
     $files += "$PSScriptRoot\tests\PluginSmoke.cs"
     $files += "$PSScriptRoot\tests\ComparisonTests.cs"
     $files += "$PSScriptRoot\tests\FaceTests.cs"
@@ -47,8 +50,11 @@ if (!$TestView -and !$TestHost) {
     try {
         & "$RhinoSystem\Yak.exe" build --platform win
         if ($LASTEXITCODE -ne 0) { throw 'Yak build failed.' }
-        $yak = Get-ChildItem -LiteralPath $staging -Filter '*-rh9*-win.yak'
-        if (!$yak) { throw 'Expected a Rhino 9 Windows package.' }
+        $yak = Get-ChildItem -LiteralPath $staging -Filter '*.yak'
+        $version = [Reflection.AssemblyName]::GetAssemblyName($file).Version.ToString(3)
+        if (@($yak).Count -ne 1 -or $yak.Name -ne "rhinotimemachine-$version-rh9_0-win.yak") {
+            throw "Expected a matching Rhino 9.0 Windows package for $version."
+        }
         Copy-Item -LiteralPath $yak.FullName -Destination $out
     } finally { Pop-Location }
 }

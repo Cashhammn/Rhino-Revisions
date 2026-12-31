@@ -15,6 +15,33 @@ namespace RhinoTimeMachine
     // native storage from its parent file. Nothing here opens or edits a RhinoDoc.
     internal sealed class ModelComparison : IDisposable
     {
+        // The overload that reads a File3dm without an active document arrived in 9.1.
+        // Resolve it once per process, keeping the assembly loadable on Rhino 9.0.
+        internal static readonly Func<ObjectAttributes, File3dm, System.Drawing.Color> FileColor = BindFileColor();
+
+        static Func<ObjectAttributes, File3dm, System.Drawing.Color> BindFileColor()
+        {
+            var method = typeof(ObjectAttributes).GetMethod("DrawColor", new[] { typeof(File3dm) });
+            if (method == null) return FileColor90;
+            return (Func<ObjectAttributes, File3dm, System.Drawing.Color>)Delegate.CreateDelegate(
+                typeof(Func<ObjectAttributes, File3dm, System.Drawing.Color>), method);
+        }
+
+        internal static System.Drawing.Color FileColor90(ObjectAttributes attributes, File3dm file)
+        {
+            if (attributes.ColorSource == ObjectColorSource.ColorFromObject) return attributes.ObjectColor;
+            // Compare the archived layer and material tables, never the active RhinoDoc.
+            var layer = file.AllLayers.FindIndex(attributes.LayerIndex);
+            if (attributes.ColorSource != ObjectColorSource.ColorFromMaterial)
+                return layer == null ? System.Drawing.Color.Black : layer.Color;
+
+            int index = attributes.MaterialSource == ObjectMaterialSource.MaterialFromLayer
+                ? (layer == null ? -1 : layer.RenderMaterialIndex) : attributes.MaterialIndex;
+            var material = (index < 0 ? null : file.AllMaterials.FindIndex(index)) ?? Material.DefaultMaterial;
+            return material.IsPhysicallyBased
+                ? material.PhysicallyBased.BaseColor.AsSystemColor() : material.DiffuseColor;
+        }
+
         internal sealed class Part
         {
             internal Guid Id;
@@ -126,7 +153,7 @@ namespace RhinoTimeMachine
                 }
                 var p = new Part {
                     Id = a.ObjectId, Name = a.Name ?? "", Geometry = obj.Geometry,
-                    Appearance = new { layer, a.Mode, a.Visible, a.ColorSource, color = a.DrawColor(file).ToArgb(),
+                    Appearance = new { layer, a.Mode, a.Visible, a.ColorSource, color = FileColor(a, file).ToArgb(),
                         a.MaterialSource, a.MaterialIndex, a.LinetypeSource, a.LinetypeIndex, a.LinetypePatternScale }
                 };
                 var g = p.Geometry;

@@ -27,4 +27,4 @@ Thumbs.db
 # Only ship the matching plugin and installer for the current release
 /dist/*
 !/dist/RhinoTimeMachine.rhp
-!/dist/rhinotimemachine-1.0.0-rh9_2-win.yak
+!/dist/rhinotimemachine-1.0.1-rh9_0-win.yak

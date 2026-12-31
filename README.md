@@ -1,6 +1,6 @@
 # Rhino Revisions
 
-**Rhino 9.2 · Windows · v1.0.0**　[下载安装包](https://github.com/Cashhammn/Rhino-Revisions/releases/download/v1.0.0/Rhino-Revisions-1.0.0-rh9_2-win.zip) · [使用指南](docs/guide.md) · [开发与测试](docs/development.md)
+**Rhino 9.x · Windows · v1.0.1**　[下载安装包](https://github.com/Cashhammn/Rhino-Revisions/releases/download/v1.0.1/Rhino-Revisions-1.0.1-rh9_0-win.zip) · [使用指南](docs/guide.md) · [开发与测试](docs/development.md)
 
 在 Rhino 里管理 `.3dm` 模型的设计历史，保留不同方案，直接在视图里比较改动。模型和版本都保存在本机，日常使用无需安装 Git。
 
@@ -8,9 +8,11 @@
 
 ## 快速开始
 
-1. 下载并解压安装包，在包含 `install.ps1` 的文件夹中用 PowerShell 7 运行 `./install.ps1`，然后启动或重启 Rhino 9。
+1. 下载并完整解压安装包，在包含 `install.ps1` 和 `dist` 的文件夹中用 PowerShell 7 运行 `./install.ps1`，然后启动或重启 Rhino 9。
 2. 打开一个已保存的 `.3dm` 文件，在命令行输入 **`RhinoRevisions`** 打开侧栏。
 3. 点击「保存版本」创建第一个版本，备注可选。
+
+最低目标为 Windows 版 Rhino 9.0 正式版。9.0 和 9.1 已通过 SDK 接口检查，9.2 已在默认 .NET 环境完成实机测试。[查看兼容性说明](docs/development.md#兼容性)
 
 ## 主要功能
 

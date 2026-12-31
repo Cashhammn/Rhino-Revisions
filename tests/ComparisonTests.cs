@@ -7,12 +7,15 @@ using System.Threading.Tasks;
 using Rhino;
 using Rhino.Geometry;
 using Rhino.DocObjects;
+using Rhino.FileIO;
 using RhinoTimeMachine;
+using Color = System.Drawing.Color;
 
 internal static class ComparisonTests
 {
     internal static void Run(Archive sample, string folder)
     {
+        CheckFileColors();
         CheckObjects(folder);
         FaceTests.Run(folder);
         var doc = RhinoDoc.Create(null);
@@ -132,6 +135,56 @@ internal static class ComparisonTests
             catch (InvalidDataException) {}
             Console.WriteLine("PASS geometry, transform, color, block, swap and snapshot validation");
         }
+    }
+
+    // Exercise the 9.0 reader on every host, comparing it with the native reader on 9.1+.
+    static void CheckFileColors()
+    {
+        using (var file = new File3dm())
+        using (var material = new Material())
+        using (var physical = new Material())
+        using (var a = new ObjectAttributes())
+        {
+            a.LayerIndex = file.AllLayers.AddLayer("Color test",Color.CornflowerBlue);
+            var layer = file.AllLayers.FindIndex(a.LayerIndex);
+            material.DiffuseColor = Color.FromArgb(173,46,91);
+            layer.RenderMaterialIndex = file.AllMaterials.AddMaterial(material);
+            physical.ToPhysicallyBased();
+            var baseColor = Color.FromArgb(21,152,64);
+            physical.PhysicallyBased.BaseColor = new Rhino.Display.Color4f(baseColor);
+            a.MaterialIndex = file.AllMaterials.AddMaterial(physical);
+            a.ObjectColor = Color.Yellow;
+            foreach (ObjectColorSource source in Enum.GetValues(typeof(ObjectColorSource)))
+            foreach (ObjectMaterialSource parent in Enum.GetValues(typeof(ObjectMaterialSource)))
+            {
+                a.ColorSource = source;
+                a.MaterialSource = parent;
+                Color expected = Color.CornflowerBlue;
+                if (source == ObjectColorSource.ColorFromObject) expected = a.ObjectColor;
+                if (source == ObjectColorSource.ColorFromMaterial)
+                    expected = parent == ObjectMaterialSource.MaterialFromLayer ? material.DiffuseColor : baseColor;
+                AssertColor(a,file,expected);
+            }
+            a.ColorSource = ObjectColorSource.ColorFromMaterial;
+            a.MaterialSource = ObjectMaterialSource.MaterialFromObject;
+            a.MaterialIndex = -1;
+            AssertColor(a,file,Material.DefaultMaterial.DiffuseColor);
+            a.MaterialIndex = 100;
+            AssertColor(a,file,Material.DefaultMaterial.DiffuseColor);
+            a.ColorSource = ObjectColorSource.ColorFromLayer;
+            a.LayerIndex = 100;
+            AssertColor(a,file,Color.Black);
+            Console.WriteLine("PASS 9.0 color reader and selected file color API: " + ModelComparison.FileColor.Method.Name);
+        }
+    }
+
+    static void AssertColor(ObjectAttributes a, File3dm file, Color expected)
+    {
+        var legacy = ModelComparison.FileColor90(a,file);
+        var actual = ModelComparison.FileColor(a,file);
+        if (legacy.ToArgb() != expected.ToArgb() || actual.ToArgb() != expected.ToArgb())
+            throw new Exception(String.Format("{0}/{1}: expected {2}, 9.0 {3}, selected {4}",
+                a.ColorSource,a.MaterialSource,expected,legacy,actual));
     }
 
     internal static Revision Snapshot(RhinoDoc doc,Archive arc)

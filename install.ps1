@@ -2,14 +2,14 @@
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
-$version = '1.0.0'
-$previous = @('0.1.0', '0.2.0', '0.2.1', '0.2.2', '0.3.0', '0.3.1', '0.4.0', '0.4.1', '0.4.2', '0.4.3', '0.4.4', '0.4.5', '0.4.6', '0.4.7', '0.4.8', '0.5.0', '0.5.1')
+$version = '1.0.1'
+$previous = @('0.1.0', '0.2.0', '0.2.1', '0.2.2', '0.3.0', '0.3.1', '0.4.0', '0.4.1', '0.4.2', '0.4.3', '0.4.4', '0.4.5', '0.4.6', '0.4.7', '0.4.8', '0.5.0', '0.5.1', '1.0.0')
 $yak = Join-Path $env:ProgramFiles 'Rhino 9\System\Yak.exe'
 $root = Join-Path $env:APPDATA 'McNeel\Rhinoceros\packages\9.0\RhinoTimeMachine'
 $target = Join-Path $root "$version\RhinoTimeMachine.rhp"
 $old = $previous | ForEach-Object { Join-Path $root "$_\RhinoTimeMachine.rhp" }
 $key = 'HKCU:\Software\McNeel\Rhinoceros\9.0\Plug-Ins\43eb1dd0-1447-48be-9d53-b6839c8ea22c\PlugIn'
-$file = Join-Path $PSScriptRoot "dist\rhinotimemachine-$version-rh9_2-win.yak"
+$file = Join-Path $PSScriptRoot "dist\rhinotimemachine-$version-rh9_0-win.yak"
 $expected = (Get-FileHash -LiteralPath "$PSScriptRoot\dist\RhinoTimeMachine.rhp").Hash
 if (Get-Process -Name Rhino -ErrorAction SilentlyContinue) {
     Write-Warning 'The active Rhino session is unchanged. Load the update on the next start.'

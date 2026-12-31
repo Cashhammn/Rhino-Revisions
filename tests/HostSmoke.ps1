@@ -110,7 +110,7 @@ internal static class HostSmoke
                 if (loaded == null)
                 {
                     var package = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                        @"McNeel\Rhinoceros\packages\9.0\RhinoTimeMachine\1.0.0\RhinoTimeMachine.rhp");
+                        @"McNeel\Rhinoceros\packages\9.0\RhinoTimeMachine\1.0.1\RhinoTimeMachine.rhp");
                     if (!File.Exists(package)) throw new FileNotFoundException(package);
                     Guid actual;
                     var result = Rhino.PlugIns.PlugIn.LoadPlugIn(package, out actual);
@@ -119,7 +119,7 @@ internal static class HostSmoke
                 }
                 if (loaded == null) throw new Exception("Installed plugin not found. " + RhinoApp.CommandHistoryWindowText);
                 Console.WriteLine("Assembly: " + loaded.GetType().Assembly.Location);
-                if (loaded.GetType().Assembly.GetName().Version != new Version(1,0,0,0)) throw new Exception("Incorrect plugin version");
+                if (loaded.GetType().Assembly.GetName().Version != new Version(1,0,1,0)) throw new Exception("Incorrect plugin version");
                 int copies = 0;
                 foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
                     if (assembly.GetName().Name == loaded.GetType().Assembly.GetName().Name) copies++;
